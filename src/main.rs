@@ -19,7 +19,7 @@ impl Query {
 
 // 定義 GraphQL 架構，包含 Query、EmptyMutation 和 EmptySubscription
 // EmptyMutation 和 EmptySubscription 在此作為簡化的佔位符
-type Schema = RootNode<'static, Query, EmptyMutation<()>, EmptySubscription<()>>;
+type Schema = RootNode<Query, EmptyMutation<()>, EmptySubscription<()>>;
 
 // 定義處理 GraphQL 請求的處理器
 // 此函數將 Actix-web 與 Juniper 的 GraphQL 處理器整合
