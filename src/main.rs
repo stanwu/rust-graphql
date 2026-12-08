@@ -1,6 +1,6 @@
 // 匯入 Actix-web 和 Juniper 所需的模組
-use actix_web::{web, App, HttpServer, Responder};
 use actix_web::web::Data; // 用於在處理器之間共享狀態
+use actix_web::{App, HttpServer, Responder, web};
 use juniper::{EmptyMutation, EmptySubscription, RootNode}; // Juniper 的 GraphQL 元件
 use juniper_actix::post_graphql_handler; // Actix-web 與 Juniper 的整合
 use std::sync::Arc; // 用於線程安全的共享所有權
@@ -24,9 +24,9 @@ type Schema = RootNode<Query, EmptyMutation<()>, EmptySubscription<()>>;
 // 定義處理 GraphQL 請求的處理器
 // 此函數將 Actix-web 與 Juniper 的 GraphQL 處理器整合
 async fn graphql(
-    schema: Data<Arc<Schema>>, // 用 Arc 包裝的共享架構，確保線程安全
+    schema: Data<Arc<Schema>>,   // 用 Arc 包裝的共享架構，確保線程安全
     req: actix_web::HttpRequest, // 傳入的 HTTP 請求
-    payload: web::Payload, // 請求的有效負載（例如 JSON 主體）
+    payload: web::Payload,       // 請求的有效負載（例如 JSON 主體）
 ) -> impl Responder {
     // 使用 Juniper 的 post_graphql_handler 處理請求
     post_graphql_handler(Arc::as_ref(schema.get_ref()), &(), req, payload).await
@@ -36,7 +36,11 @@ async fn graphql(
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
     // 建立 GraphQL 架構
-    let schema = Arc::new(Schema::new(Query, EmptyMutation::new(), EmptySubscription::new()));
+    let schema = Arc::new(Schema::new(
+        Query,
+        EmptyMutation::new(),
+        EmptySubscription::new(),
+    ));
 
     // 啟動 Actix-web 伺服器
     HttpServer::new(move || {
