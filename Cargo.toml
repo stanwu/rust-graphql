@@ -4,6 +4,6 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-juniper = "0.16.1"
-juniper_actix = "0.6.0"
-actix-web = "4.0"
+juniper = "0.18.0"
+juniper_actix = "0.8.0"
+actix-web = { version = "4.21.0", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd", "cookies-0_18", "http2", "unicode", "compat", "ws"] }
