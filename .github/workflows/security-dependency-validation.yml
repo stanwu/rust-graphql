@@ -1,0 +1,54 @@
+name: Security dependency validation
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Regenerate dependency lockfile
+        run: cargo generate-lockfile
+
+      - name: Verify patched cookie version
+        shell: bash
+        run: |
+          cargo tree --locked -i cookie@0.18.3
+          if grep -Eq 'name = "cookie"[[:space:]]*$' Cargo.lock && \
+             grep -A1 -E '^name = "cookie"$' Cargo.lock | grep -q 'version = "0.16'; then
+            echo "Vulnerable cookie 0.16.x remains in Cargo.lock" >&2
+            exit 1
+          fi
+          grep -A1 -E '^name = "cookie"$' Cargo.lock
+
+      - name: Commit regenerated Cargo.lock
+        run: |
+          if ! git diff --quiet -- Cargo.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add Cargo.lock
+            git commit -m "chore: regenerate lockfile for cookie 0.18.3"
+            git push
+          fi
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run tests
+        run: cargo test --locked --all-targets
